@@ -35,6 +35,20 @@ window.SEA_SOURCED_ARTS = {
   ],
   "pieces": [
     {
+      "title": "Lobster",
+      "id": "lobster",
+      "image": "piece-my8y61qm.jpg",
+      "photos": [],
+      "alt": "",
+      "category": "Wall art",
+      "description": "Hand painted lobster and canvas repurposing muscle shells and other materials sourced on beach",
+      "dimensions": "",
+      "price": "",
+      "sold": false,
+      "sample": false,
+      "checkoutUrl": ""
+    },
+    {
       "title": "Shell Starfish",
       "id": "shell-starfish",
       "image": "shell-starfish-1.jpg",
