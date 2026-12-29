@@ -114,9 +114,9 @@ window.SEA_SOURCED_ARTS = {
       ],
       "alt": "Mermaid with golden shell hair and a tail of green, white and blue beach glass on a painted sea and sky.",
       "category": "Wall art",
-      "description": "Her hair is a golden shell and her tail is green, white and blue beach glass, ending in a shell fin. She swims through a painted sea and sky.",
+      "description": "Her hair is a golden shell and her tail is green, white and blue beach glass, ending in a shell fin. She swims through a painted sea and sky.Hand painted canvas.",
       "dimensions": "8 x 10 inches",
-      "price": "$95",
+      "price": "$75",
       "sold": false,
       "sample": false,
       "checkoutUrl": ""
