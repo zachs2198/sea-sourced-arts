@@ -15,19 +15,26 @@
   heroImage     Optional. A wide photo used only at the top of the page.
   category      "Wall art" or "Objects".
   description   A sentence or two about the piece.
-  dimensions    Optional, such as "16 x 20 in". Leave "" to hide it.
+  dimensions    Optional, such as "8 x 10 inches". Start with "About" if it's an
+                estimate. Leave "" to hide it.
   price         Optional, such as "$180". Leave "" to hide it.
   sold          true or false. No quotation marks.
   sample        true means preview art that can't be bought.
                 false means a real piece. No quotation marks.
-  checkoutUrl   This piece's own checkout link, starting with https://
-                Every piece needs a different link.
+  checkoutUrl   Optional. Leave "" and buyers email Rose about the piece.
+                A checkout link here replaces the email button. It must start
+                with https:// and be different for every piece.
 
-  The checkout button appears only when sample is false, sold is false and
-  checkoutUrl is a proper https:// link that no other piece uses.
+  A piece can be bought only when sample is false and sold is false.
 */
 
 window.SEA_SOURCED_ARTS = {
+
+  // Buyers write to this address. Everyone who visits the website can see it.
+  contactEmail: "rosestherapist@gmail.com",
+
+  // How buyers can pay. Rose sends the details when she writes back.
+  payWith: "Venmo or Zelle",
 
   // The large photo at the top of the page rotates through these ids, in order.
   featured: ["shell-starfish", "walk-on-the-beach", "golden-fish"],
@@ -46,7 +53,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Starfish shape covered in round spiral shells, sand dollars and small orange and gold shells.",
       category: "Objects",
       description: "Round spiral shells, sand dollars and bits of orange and gold cover this starfish from tip to tip.",
-      dimensions: "",
+      dimensions: "24 inches",
       price: "$175",
       sold: false,
       sample: false,
@@ -60,7 +67,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Five flowers made of scallop shells on twig stems in an oyster shell vase, on a teal canvas.",
       category: "Wall art",
       description: "Five scallop shell flowers on real twig stems, gathered in an oyster shell vase. The canvas is painted in teal swirls.",
-      dimensions: "",
+      dimensions: "8 x 10 inches",
       price: "$39",
       sold: false,
       sample: false,
@@ -75,7 +82,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Two figures made of shells and stone holding hands on orange sand beside a teal sea and swirling blue sky.",
       category: "Wall art",
       description: "Two people made of shells and stone hold hands at the water’s edge, with rolling waves behind them and a swirling blue sky above.",
-      dimensions: "",
+      dimensions: "8 x 10 inches",
       price: "$65",
       sold: false,
       sample: false,
@@ -90,7 +97,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Fish made of orange, gold and cream shells on a swirling blue background, with a large pearly shell for a tail.",
       category: "Wall art",
       description: "A fish made of orange, gold and pearly shells, set on swirls of blue. Its shell tail reaches past the edge of the picture.",
-      dimensions: "",
+      dimensions: "8 x 10 inches",
       price: "$49",
       sold: false,
       sample: false,
@@ -104,7 +111,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Mermaid with golden shell hair and a tail of green, white and blue beach glass on a painted sea and sky.",
       category: "Wall art",
       description: "Her hair is a golden shell and her tail is green, white and blue beach glass, ending in a shell fin. She swims through a painted sea and sky.",
-      dimensions: "",
+      dimensions: "8 x 10 inches",
       price: "$95",
       sold: false,
       sample: false,
@@ -118,7 +125,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Red lobster made of painted shells and smooth stones, with mussel shell claws, on a turquoise canvas.",
       category: "Wall art",
       description: "Painted shells and smooth stones make the body, mussel shells make the claws, and turquoise swirls fill the canvas.",
-      dimensions: "",
+      dimensions: "8 x 10 inches",
       price: "$42",
       sold: false,
       sample: false,
@@ -132,7 +139,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Star covered in sand dollars, scallops and spiral shells in white, cream and purple.",
       category: "Objects",
       description: "A star covered in sand dollars, scallops and weathered spiral shells, in white, cream and soft purple.",
-      dimensions: "",
+      dimensions: "11 inches",
       price: "$79",
       sold: false,
       sample: false,
@@ -146,7 +153,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Two figures made of stones and shells holding hands in tall green grass under a swirling blue and purple sky.",
       category: "Wall art",
       description: "Two figures made of stones and shells walk hand in hand through tall grass under a swirling blue and purple sky. Small pink gems and pearly beads add some sparkle.",
-      dimensions: "",
+      dimensions: "About 9 x 12 inches",
       price: "$65",
       sold: false,
       sample: false,
@@ -160,7 +167,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Small blue painted shell bird with a green beach glass tail, standing on a cork with a white shell base.",
       category: "Objects",
       description: "A little blue bird made from a painted shell, with a green beach glass tail. It stands on a twine-wrapped cork with a white shell for a base.",
-      dimensions: "",
+      dimensions: "About 5 inches tall",
       price: "$28",
       sold: false,
       sample: false,
@@ -174,7 +181,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Painted shell fish hanging from a curved twig fishing rod, on a canvas with bands of sky blue, deep blue and turquoise.",
       category: "Wall art",
       description: "A painted shell fish hangs from a rod made of a curved twig and a wire line. Bands of sky, deep blue and turquoise fill the canvas.",
-      dimensions: "",
+      dimensions: "About 9 x 12 inches",
       price: "$45",
       sold: false,
       sample: false,
@@ -188,7 +195,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Orchid-like flowers made of purple and white shell pieces with green beach glass leaves on a plain white canvas.",
       category: "Wall art",
       description: "Purple and white shell pieces become orchids, with green beach glass leaves and a shell for the pot. The canvas is left plain so the colors stand out.",
-      dimensions: "",
+      dimensions: "About 11 x 14 inches",
       price: "$65",
       sold: false,
       sample: false,
@@ -202,7 +209,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Long piece of whitewashed wood in purple netting, with a large purple spiral shell, two white hooks and three painted shell fish.",
       category: "Objects",
       description: "Whitewashed wood wrapped in purple netting, with two white hooks, three little shell fish and a large purple spiral shell at one end.",
-      dimensions: "",
+      dimensions: "About 24 inches long",
       price: "$70",
       sold: false,
       sample: false,
@@ -216,7 +223,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Raised flower made of blue painted shells with a yellow center, on a canvas of painted blue and yellow flowers.",
       category: "Wall art",
       description: "One raised flower made of painted blue shells, with a yellow center, sits among painted blue and yellow blooms.",
-      dimensions: "",
+      dimensions: "5 x 7 inches",
       price: "$29",
       sold: false,
       sample: false,
@@ -230,7 +237,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Fish made of glossy blue and green painted shells on a deep blue canvas with a soft white border.",
       category: "Wall art",
       description: "Shells painted in glossy blues and greens make a fish on a deep blue background, with a soft white border around the edge.",
-      dimensions: "",
+      dimensions: "About 9 x 12 inches",
       price: "$42",
       sold: false,
       sample: false,
@@ -244,7 +251,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Figure with bright yellow hair, a striped shell skirt and a deep blue glass handbag, on a narrow sky-blue panel with a gold edge.",
       category: "Wall art",
       description: "All dressed up, with bright yellow hair, a striped shell skirt and a deep blue glass handbag. Set on a narrow sky-blue panel with a gold edge.",
-      dimensions: "",
+      dimensions: "About 4 x 10 inches",
       price: "$40",
       sold: false,
       sample: false,
@@ -258,7 +265,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Small blue painted shell bird with a deep blue beach glass tail, standing on a cork with a gray and white shell base.",
       category: "Objects",
       description: "A little blue bird made from a painted shell, with a deep blue beach glass tail. It stands on a twine-wrapped cork with a shell for a base.",
-      dimensions: "",
+      dimensions: "About 4.5 inches tall",
       price: "$22",
       sold: false,
       sample: false,
@@ -272,7 +279,7 @@ window.SEA_SOURCED_ARTS = {
       alt: "Small shell fish on a long piece of driftwood decorated with rope, sand dollars and spiral shells.",
       category: "Objects",
       description: "A little fish made of shells swims along a piece of weathered driftwood, with rope, sand dollars and spiral shells around it.",
-      dimensions: "",
+      dimensions: "About 24 inches long",
       price: "$75",
       sold: false,
       sample: false,

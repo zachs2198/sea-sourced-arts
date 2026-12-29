@@ -37,7 +37,15 @@
     }
   }
 
+  // Returns the address, or "" for anything that isn't one plain email address.
+  function safeEmail(value) {
+    var raw = text(value);
+    return /^[a-z0-9][a-z0-9._+-]*@([a-z0-9-]+\.)+[a-z]{2,}$/i.test(raw) ? raw : "";
+  }
+
   var catalog = window.SEA_SOURCED_ARTS || {};
+  var contact = safeEmail(catalog.contactEmail);
+  var payWith = text(catalog.payWith);
   var pieces = [];
   var byId = new Map();
 
@@ -71,23 +79,25 @@
       open: entry.sample === false && entry.sold === false,
       checkout: safeCheckout(entry.checkoutUrl)
     };
+    if (!piece.checkout && text(entry.checkoutUrl)) {
+      console.warn("Catalog: the checkout link for \"" + title + "\" was skipped. Links must start with https://.");
+    }
     pieces.push(piece);
     byId.set(id, piece);
   });
 
-  // A link used twice would sell the wrong piece, so neither piece gets a button.
+  // A link used twice would sell the wrong piece, so neither piece uses it.
   var links = {};
   pieces.forEach(function (piece) {
     if (piece.checkout) links[piece.checkout] = (links[piece.checkout] || 0) + 1;
   });
   pieces.forEach(function (piece) {
     if (links[piece.checkout] > 1) {
-      console.warn("Catalog: \"" + piece.title + "\" shares its checkout link with another piece, so checkout is off.");
+      console.warn("Catalog: \"" + piece.title + "\" shares its checkout link with another piece, so the link was skipped.");
       piece.checkout = "";
-    } else if (piece.open && !piece.checkout) {
-      console.warn("Catalog: \"" + piece.title + "\" needs its own https:// checkout link.");
     }
   });
+  if (!contact) console.warn("Catalog: contactEmail is missing or isn't an email address, so nobody can buy by email.");
 
   var hasSamples = pieces.some(function (piece) { return piece.sample; });
   var allSamples = pieces.every(function (piece) { return piece.sample; });
@@ -268,9 +278,17 @@
     $("saved").close();
   });
 
-  /* ---------- Piece details and checkout ---------- */
+  /* ---------- Piece details and buying ---------- */
 
   var current = null;
+
+  // Opens an email to Rose with the piece already filled in.
+  function buyEmail(piece) {
+    var price = piece.price ? " (" + piece.price + ")" : "";
+    return "mailto:" + contact +
+      "?subject=" + encodeURIComponent("Sea Sourced Arts: " + piece.title) +
+      "&body=" + encodeURIComponent("Hi Rose,\r\n\r\nI'd like to buy " + piece.title + price + ". Is it still available?\r\n\r\nThank you!");
+  }
 
   function checkoutContent(piece) {
     if (piece.sample) {
@@ -283,10 +301,20 @@
       return [el("p", "state", "Sold"), el("p", "note", "This piece has found a home.")];
     }
     var content = piece.price ? [el("p", "price", piece.price)] : [];
-    if (!piece.open || !piece.checkout) {
+    if (!piece.open || !(piece.checkout || contact)) {
+      return content.concat(el("p", "state", "Not available to buy yet"), el("p", "note", "Please check back soon."));
+    }
+    if (!piece.checkout) {
+      var write = el("a", "pill pill-lg", "Email Rose to buy");
+      var backup = el("p", "note", "If the button doesn’t work, email ");
+      write.href = buyEmail(piece);
+      write.setAttribute("aria-label", "Email Rose to buy " + piece.title);
+      write.prepend(icon("mail"));
+      backup.append(el("span", "address", contact), ".");
       return content.concat(
-        el("p", "state", "Not available to buy yet"),
-        el("p", "note", "Checkout for this piece hasn’t opened.")
+        write,
+        payWith ? el("p", "note", "Rose will write back with how to pay by " + payWith + ".") : [],
+        backup
       );
     }
     var buy = el("a", "pill pill-lg", "Buy this piece");
@@ -476,6 +504,12 @@
       ? "The pieces shown here are illustrative preview art and aren’t for sale."
       : "Pieces marked Preview are illustrative and aren’t for sale.";
     $("preview-note").hidden = false;
+  }
+
+  if (contact) {
+    $("faq-email").href = "mailto:" + contact;
+    $("faq-email").textContent = contact;
+    $("faq-write").hidden = false;
   }
 
   $("artist-note").hidden = catalog.artistPhotoIsSample === false;

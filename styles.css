@@ -365,6 +365,7 @@ h1 span { display: block; white-space: nowrap; }
   border-top: 1px solid var(--line);
 }
 .faq details { border-bottom: 1px solid var(--line); }
+.faq p a { padding-block: 11px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; } /* The padding makes it easier to tap. */
 .faq summary {
   display: flex;
   align-items: center;
@@ -447,11 +448,11 @@ dialog::backdrop { background: rgb(22 22 34 / .55); }
 .save-line .icon { width: 24px; height: 24px; }
 
 .checkout { margin-top: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
-.checkout h3 { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
-.checkout .state { margin-top: 8px; font-weight: 600; }
-.checkout .price { margin-top: 6px; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+.checkout .state { font-weight: 600; }
+.checkout .price { font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
 .checkout .note { margin-top: 4px; }
-.checkout .pill { width: 100%; margin-block: 16px 8px; }
+.checkout .pill { width: 100%; margin-block: 14px 8px; }
+.checkout .address { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; } /* One tap selects all of it. */
 
 .saved {
   width: min(460px, 100%);
