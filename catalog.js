@@ -233,7 +233,7 @@ window.SEA_SOURCED_ARTS = {
       "category": "Objects",
       "description": "Whitewashed wood wrapped in purple netting, with two white hooks, three little shell fish and a large purple spiral shell at one end.",
       "dimensions": "About 24 inches long",
-      "price": "$70",
+      "price": "$49",
       "sold": false,
       "sample": false,
       "checkoutUrl": ""
