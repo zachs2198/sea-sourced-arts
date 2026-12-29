@@ -1,5 +1,5 @@
 /* Sea Sourced Arts. To change the art, edit catalog.js instead of this file. */
-(function () {
+function openShop() {
   "use strict";
 
   var SAVED_KEY = "sea-sourced-arts:saved";
@@ -70,7 +70,7 @@
       alt: text(entry.alt) || title,
       focus: /^\d{1,3}% \d{1,3}%$/.test(focus) ? focus : "50% 50%",
       category: text(entry.category),
-      description: text(entry.description),
+      description: text(entry.description).replace(/([a-z][.!?])(?=[A-Z][a-z])/g, "$1 "),
       dimensions: text(entry.dimensions),
       price: text(entry.price),
       // Anything other than a clear "false" keeps the piece off sale.
@@ -492,9 +492,11 @@
   if (featured.length) {
     showSlide(0, false);
     $("hero-controls").hidden = featured.length < 2;
-    window.addEventListener("load", function () {
+    var loadPhotos = function () {
       featured.forEach(function (piece) { if (piece.image) new Image().src = piece.wide || piece.image; });
-    });
+    };
+    if (document.readyState === "complete") loadPhotos();
+    else window.addEventListener("load", loadPhotos);
   } else {
     $("hero").hidden = true;
   }
@@ -514,6 +516,27 @@
 
   if (payWith) $("faq-pay").textContent = payWith;
 
+  // Print options and other news go under the art.
+  (Array.isArray(catalog.sections) ? catalog.sections : []).forEach(function (entry, index) {
+    var title = text(entry && entry.title);
+    var words = text(entry && entry.text);
+    if (!title || !words) return;
+    var section = el("section", "wrap news");
+    var heading = el("h2", "", title);
+    var body = el("div");
+    heading.id = "news-" + index;
+    section.setAttribute("aria-labelledby", heading.id);
+    body.append(el("p", "", words));
+    if (contact) {
+      var link = el("a", "text-link", "Email Rose ");
+      link.href = "mailto:" + contact + "?subject=" + encodeURIComponent(title);
+      link.append(icon("mail"));
+      body.append(link);
+    }
+    section.append(heading, body);
+    $("artist").before(section);
+  });
+
   // The page has its own artist text and photo, used until the catalog has some.
   var story = (Array.isArray(catalog.artistText) ? catalog.artistText : []).map(text).filter(Boolean);
   if (story.length) {
@@ -526,4 +549,18 @@
     $("artist-img").src = localImage(catalog.artistPhoto);
     $("artist-img").alt = text(catalog.artistPhotoAlt) || "The artist";
   }
-})();
+}
+
+// Runs the newest catalog.js, which index.html has asked for. When the site is opened from a folder
+// or that didn't work, it uses the ordinary copy.
+Promise.resolve(window.NEWEST_CATALOG).then(function (words) {
+  "use strict";
+  var script = document.createElement("script");
+  if (words) script.text = words;
+  else {
+    script.src = "catalog.js";
+    script.onload = script.onerror = openShop;
+  }
+  document.head.append(script);
+  if (words) openShop();
+});

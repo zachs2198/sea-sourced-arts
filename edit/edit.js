@@ -12,6 +12,7 @@
   const PAGE = location.origin + location.pathname;
   const KEY_NAME = "sea-sourced-arts:edit-key";
   const DRAFT_NAME = "sea-sourced-arts:edit-draft";
+  const ASK_NAME = "sea-sourced-arts:edit-ask";
   const STAMP = "Saved on the edit page.";   // Marks the commits that can be undone here.
   const $ = (id) => document.getElementById(id);
 
@@ -103,6 +104,7 @@
     "  contactEmail is where buyers write, and everyone can see it. payWith says how they pay.",
     "  featured lists the ids shown in the large photo at the top of the page.",
     "  artistText is the text under \"Meet the Artist\", one paragraph per line.",
+    "  sections go under the art, such as print options. Each has a title and its text.",
     "  pieces are shown in this order. In each piece:",
     "    id never changes, because visitors' saved hearts use it.",
     "    image is the main photo, and photos lists more of the same piece. The files are",
@@ -155,6 +157,8 @@
 
   function manyLines(value) {
     return (typeof value === "string" ? value : "").replace(/\r\n?/g, "\n")
+      // Text copied from ChatGPT can have symbols for headings, bold words and lists.
+      .replace(/^ {0,3}#{1,6} +/gm, "").replace(/(\*\*|__)(?=\S)(.+?)\1/g, "$2").replace(/`+/g, "").replace(/^[ \t]*[*-] +/gm, "• ")
       .replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").replace(/ *\n */g, "\n").trim();
   }
 
@@ -183,6 +187,7 @@
     const rule = TEXT[name];
     let words = rule.long ? manyLines(value) : oneLine(value);
     if (rule.tidy) words = rule.tidy(words);
+    if (rule.long) words = words.replace(/([a-z][.!?])(?=[A-Z][a-z])/g, "$1 ");
     if (name === "title" && !words) throw new Problem("Add a name for the piece.");
     if (words.length > rule.max) throw new Problem(rule.label + " is too long. Keep it under " + rule.max + " characters.");
     if (/<[a-z!/?]/i.test(words)) throw new Problem(rule.label + " has code in it. Use plain words.");
@@ -216,7 +221,7 @@
       { id, set: { title, price, dimensions, description, alt, category, status, featured, position, photos } }
       { isNew: true, set: { ... } }
       { id, remove: true }
-      { site: { artistText, artistPhoto, contactEmail, payWith } }
+      { site: { artistText, artistPhoto, sections, contactEmail, payWith } }
     They're applied to the newest catalog, so nobody else's changes are lost.
   */
   function apply(catalog, changes) {
@@ -303,11 +308,11 @@
         && before.pieces.indexOf(old) !== index) add("moved to number " + (index + 1));
       const needsPhoto = !piece.image && (!old || changes.some((change) => change.id === piece.id));
       if (needsPhoto) add("", "It needs a photo before it shows on the website. Add one on this page.");
-      if (!old || lines.length) found.push({ title: piece.title, isNew: !old, needsPhoto: needsPhoto, lines: lines });
+      if (!old || lines.length) found.push({ title: piece.title, image: piece.image, isNew: !old, needsPhoto: needsPhoto, lines: lines });
     });
 
     before.pieces.forEach((old) => {
-      if (!after.pieces.some((piece) => piece.id === old.id)) found.push({ title: old.title, lines: [{ brief: "deleted", full: "Deleted" }] });
+      if (!after.pieces.some((piece) => piece.id === old.id)) found.push({ title: old.title, image: old.image, lines: [{ brief: "deleted", full: "Deleted from the website" }] });
     });
 
     const about = [];
@@ -316,6 +321,16 @@
     }
     if (before.artistPhoto !== after.artistPhoto) about.push({ brief: "new photo", full: "New photo" });
     if (about.length) found.push({ title: "Meet the Artist", lines: about });
+    const had = before.sections || [];
+    const has = after.sections || [];
+    has.forEach((one) => {
+      const old = had.find((other) => other.title === one.title);
+      if (!old) found.push({ title: one.title, lines: [{ brief: "added", full: one.text }] });
+      else if (old.text !== one.text) found.push({ title: one.title, lines: [{ brief: "new words", full: one.text }] });
+    });
+    had.forEach((old) => {
+      if (!has.some((one) => one.title === old.title)) found.push({ title: old.title, lines: [{ brief: "removed", full: "Removed from the website" }] });
+    });
     if (before.contactEmail !== after.contactEmail || before.payWith !== after.payWith) {
       found.push({ title: "Email and payment", lines: [{ brief: "updated", full: "Updated" }] });
     }
@@ -431,9 +446,23 @@
     $("bar-undo").hidden = !extra.undo;
   }
 
+  // Shows the newest save near the top, so it's easy to see whether a change went through.
+  function showLatest(words, date) {
+    const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86400000);
+    const day = days < 1 ? "today" : days === 1 ? "yesterday" : new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" }).format(date);
+    const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(date);
+    $("latest").replaceChildren(el("b", "", "Last saved " + day + " at " + time), el("span", "", words));
+    $("latest").hidden = false;
+  }
+
+  function loadLatest() {
+    changesHere().then((list) => { if (list.length && !latestSave) showLatest(list[0].words, list[0].date); }).catch(() => {});
+  }
+
   // Waits for the website to show the save, then says so.
   async function watch(made, sha) {
     latestSave = sha;
+    showLatest(made.words, new Date());
     if (made.found.some((one) => one.needsPhoto)) {
       say("Saved. Add a photo to put the piece on the website.", { undo: true });
       return;
@@ -522,6 +551,7 @@
       row.append(open);
       return row;
     }));
+    if (!$("sections").open) fillSections();
     if (!$("about").open) fillAbout();
     if (!$("contact").open) fillContact();
   }
@@ -579,7 +609,7 @@
     };
   }
 
-  function openPiece(id, draft) {
+  function openPiece(id, draft, note) {
     const piece = shop.pieces.find((one) => one.id === id);
     const from = piece || { title: "", category: "Wall art", image: "", photos: [] };
     const others = shop.pieces.filter((one) => one !== piece);
@@ -599,7 +629,8 @@
     if (!from.image) choose("status", "for sale");
     editing.opened = JSON.stringify(formNow());
 
-    $("piece-note").hidden = !draft;
+    $("piece-note").hidden = !draft && !note;
+    $("piece-note").textContent = note || "Here’s what you were working on. If you’d added photos, add them again.";
     if (draft) {
       Object.keys(TEXT).forEach((name) => { $("f-" + name).value = draft[name] || ""; });
       choose("category", draft.category);
@@ -666,13 +697,15 @@
 
   async function finish(changes, photos) {
     const id = editing.id;
+    const asked = editing.asked;
     showProblem("piece-problem");
     busy(true, "Saving…");
     try {
       const result = await save(changes, photos, (words) => { $("piece-save").textContent = words; });
       busy(false);
       closePiece(true);
-      if (result.same) say("Nothing needed changing.");
+      if (asked) clearAsk();
+      if (result.same) say("The website already says that.");
       const row = id ? $("rows").querySelector('[data-piece="' + CSS.escape(id) + '"]') : $("rows").querySelector("button");
       if (row) row.focus();
     } catch (error) {
@@ -697,7 +730,7 @@
       if (!$("f-title").value.trim()) { $("f-title").setAttribute("aria-invalid", "true"); $("f-title").focus(); }
       return;
     }
-    if (!Object.keys(set).length) { closePiece(true); say("Nothing needed changing."); return; }
+    if (!Object.keys(set).length) { closePiece(true); say("You didn’t change anything, so there was nothing to save."); return; }
     finish([editing.id ? { id: editing.id, set: set } : { isNew: true, set: set }], editing.photos.filter((one) => one.full));
   });
 
@@ -953,7 +986,8 @@
       try {
         const wanted = build();
         const result = await save([{ site: wanted.site }], wanted.photos);
-        if (result.same) say("Nothing needed changing.");
+        if (result.same) say("The website already says that.");
+        if (form.dataset.asked) { clearAsk(); delete form.dataset.asked; }
         $(id).open = false;
         render();
       } catch (error) {
@@ -963,6 +997,58 @@
       submit.textContent = "Save to website";
     });
   }
+
+  // Headings with a few words, such as print options. They go under the art.
+  let sectionCount = 0;
+
+  function addSection(section) {
+    const card = el("div", "section-card");
+    const title = el("input");
+    const text = el("textarea");
+    sectionCount += 1;
+    [[title, "Heading", section.title], [text, "Words", section.text]].forEach(([box, name, value]) => {
+      const label = el("label", "", name);
+      box.id = label.htmlFor = "section-" + name.toLowerCase() + "-" + sectionCount;
+      box.value = value || "";
+      card.append(label, box);
+    });
+    title.maxLength = 80;
+    text.maxLength = 3000;
+    text.rows = 5;
+    if (section.title || $("section-list").children.length) {
+      card.append(button("link danger", "Remove this", () => {
+        card.remove();
+        if (!$("section-list").children.length) addSection({});
+        $("section-add").focus();
+      }));
+    }
+    $("section-list").append(card);
+    return card;
+  }
+
+  function fillSections() {
+    $("section-list").replaceChildren();
+    (shop.sections && shop.sections.length ? shop.sections : [{}]).forEach(addSection);
+  }
+
+  function sectionsNow() {
+    return Array.from($("section-list").children, (card) => ({
+      title: oneLine(card.querySelector("input").value), text: manyLines(card.querySelector("textarea").value)
+    })).filter((one) => one.title || one.text);
+  }
+
+  $("section-add").addEventListener("click", () => addSection({}).querySelector("input").focus());
+
+  fold("sections", "sections-problem", () => {
+    const all = sectionsNow();
+    if (!all.length && !(shop.sections || []).length) throw new Problem("Add a heading and a few words first.");
+    all.forEach((one) => {
+      if (!one.title) throw new Problem("Add a heading, such as “Print options”.");
+      if (!one.text) throw new Problem("Add a few words under “" + one.title + "”.");
+      if (/<[a-z!/?]/i.test(one.title + " " + one.text)) throw new Problem("The words have code in them. Use plain words.");
+    });
+    return { site: { sections: all }, photos: [] };
+  });
 
   let portrait = null;
 
@@ -1047,7 +1133,6 @@
 
   /* ---------- Reading what ChatGPT asks for ---------- */
 
-  const MARK = "Help me update my art website, Sea Sourced Arts.";
   const NAMES = new Map(Object.entries({
     title: "title", name: "title", price: "price", size: "dimensions", dimensions: "dimensions",
     description: "description", photo_description: "alt", alt: "alt"
@@ -1111,56 +1196,10 @@
       draft = apply(draft, [change]);
     });
     if (oneLine(asked.artist_text)) changes.push({ site: { artistText: checkStory(asked.artist_text) } });
-    if (!changes.length) throw new Problem("There aren’t any changes in that. Tell ChatGPT what you’d like to change, then copy its answer.");
+    if (!changes.length) throw new Problem("There aren’t any changes in that.");
     return changes;
   }
 
-  /* ---------- ChatGPT by copy and paste ---------- */
-
-  function listForChat(details) {
-    return shop.pieces.map((piece) => [
-      piece.id, piece.title, piece.price || "no price", piece.dimensions || "no size", piece.category, statusOf(piece)
-    ].join(" | ") + (details ? "\n  Description: " + (piece.description || "none") : "")).join("\n");
-  }
-
-  function webMessage(request) {
-    // The descriptions make the message much longer, so they're only sent when they're needed.
-    const details = !request || /descri|words?\b|wording|writ|text|spell|story|about me|artist|shorter|longer/i.test(request);
-    return [
-      MARK,
-      "",
-      "What I want: " + (request || "Ask me what I’d like to change."),
-      "",
-      "How to answer:",
-      "1. If anything is unclear, ask me first. Don’t make up facts, sizes or prices.",
-      "2. Then give me one JSON code block with only what changes, like this example:",
-      '{"changes":[',
-      '{"piece":"example-piece","price":"$45","status":"sold"},',
-      '{"piece":"new","title":"Example Crab","price":"$60","size":"8 x 10 inches","category":"Wall art","description":"One or two plain sentences."}',
-      "]}",
-      "3. “piece” is a short name from my list, or “new” for a new piece.",
-      "4. You can set title, price, size, description, category (Wall art or Objects), status (for sale, sold or hidden), photo_description (one sentence for people who can’t see the photo), featured (true or false, for the big photo at the top), position (1 is first) and delete (true).",
-      "5. To change my words under Meet the Artist, put “artist_text” beside “changes”, with an empty line between paragraphs.",
-      "6. I’ll paste your answer into my edit page, so keep it in one code block. I add photos there myself.",
-      "",
-      "My pieces (short name | name | price | size | category | status):",
-      listForChat(details)
-    ].concat(details ? ["", "Meet the Artist now says:", (shop.artistText || []).join("\n\n")] : []).join("\n");
-  }
-
-  function appMessage(request) {
-    return MARK + " My edit page is open in the browser beside this chat.\n\n" +
-      "What I want: " + (request || "Ask me what I’d like to change.") + "\n\n" +
-      "Use the page’s site tools: get_website first, then save_changes. If you can’t use them, choose the piece on the page, change it and choose “Save to website”. " +
-      "Change only what I asked for. If anything is unclear, ask me first, and don’t make up facts, sizes or prices. Then tell me in plain words what changed.";
-  }
-
-  function linkWith(address, name, value, most) {
-    const full = address + (address.includes("?") ? "&" : "?") + name + "=" + encodeURIComponent(value);
-    return full.length <= most ? full : address;
-  }
-
-  // Copies right away, before ChatGPT opens and this page loses its turn.
   function copy(words) {
     const box = el("textarea", "sr-only copy-box");
     const back = document.activeElement;
@@ -1180,28 +1219,7 @@
   const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
     || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 
-  $("ask-app").addEventListener("click", () => {
-    const words = appMessage(manyLines($("ask").value));
-    copy(words);
-    $("web-steps").hidden = true;
-    $("app-note").hidden = false;
-    // Opens a new chat with this page beside it. Windows cuts off links longer than this.
-    const base = "codex://threads/new?browserUrl=" + encodeURIComponent(PAGE + "#key=" + key);
-    $("ask-app").href = linkWith(base, "prompt", words, 2000);
-    // The private link doesn't stay on the page after the app opens.
-    setTimeout(() => { $("ask-app").href = "codex://threads/new"; }, 1000);
-  });
-
-  $("ask-web").addEventListener("click", () => {
-    const words = webMessage(manyLines($("ask").value));
-    copy(words);
-    $("ask-web").href = linkWith("https://chatgpt.com/", "prompt", words, 6000);
-    $("web-steps").hidden = false;
-    $("app-note").hidden = true;
-  });
-
   function readAnswer(words) {
-    if (words.includes(MARK)) throw new Problem("That’s your message to ChatGPT, not its answer. Copy ChatGPT’s answer, then paste it here.");
     const parts = Array.from(words.matchAll(/```[a-z]*\s*([\s\S]*?)```/gi), (block) => block[1]);
     const start = words.search(/[{[]/);
     const end = Math.max(words.lastIndexOf("}"), words.lastIndexOf("]"));
@@ -1215,70 +1233,199 @@
         } catch (error) { /* Try the next one. */ }
       }
     }
-    throw new Problem("There aren’t any changes in that. Use the copy button under ChatGPT’s answer. If it only asked you a question, answer it first.");
+    throw new Problem("This page couldn’t read that. Type the change in your own words, such as “Make the Shell Bouquet $45”.");
   }
 
-  let waiting = null;
+  /* ---------- Asking in plain words ---------- */
 
-  function showReview(changes) {
-    const found = changes ? compare(shop, apply(shop, changes), changes) : [];
+  let waiting = null;     // The changes shown to be checked.
+  let after = null;       // What to open once they're saved.
+  let picks = [];         // The pieces chosen so far, for names that could mean more than one.
+
+  function showReview(changes, skipped) {
+    const found = changes && changes.length ? compare(shop, apply(shop, changes), changes) : [];
     waiting = found.length ? changes : null;
     $("review").hidden = !waiting;
-    if (!waiting) return;
+    if (!waiting) { after = null; return; }
     $("review-list").replaceChildren(...found.map((one) => {
       const item = el("li");
-      item.append(el("b", "", (one.isNew ? "New piece: " : "") + one.title));
-      one.lines.forEach((line) => item.append(el("span", "", line.full)));
+      const words = el("div");
+      words.append(el("b", "", (one.isNew ? "New piece: " : "") + one.title));
+      one.lines.forEach((line) => words.append(el("span", line.brief === "deleted" ? "danger" : "", line.full)));
+      if (one.image) item.append(photo(one.image));
+      item.append(words);
       return item;
     }));
+    const note = [
+      skipped && skipped.length ? "Left out, because it wasn’t clear: " + quoted(skipped) + "." : "",
+      after ? "After you save, there’s a place to fill in for the " + ({ add: "new piece", photo: "photos", sections: "print options" }[after.to] + ".") : ""
+    ].filter(Boolean).join(" ");
+    $("review-note").textContent = note;
+    $("review-note").hidden = !note;
     $("review-title").focus({ preventScroll: true });
     $("review").scrollIntoView({ block: "nearest" });
   }
 
-  function takeAnswer(words) {
+  function quoted(parts) { return parts.map((words) => "“" + words + "”").join(" and "); }
+
+  function showWhich(choose) {
+    $("which").hidden = !choose;
+    if (!choose) return;
+    $("which-title").textContent = choose.words ? "Which piece is “" + choose.words + "”?" : "Which piece do you mean?";
+    $("which-list").replaceChildren(...choose.options.map((id) => {
+      const piece = shop.pieces.find((one) => one.id === id);
+      const item = el("li");
+      const pick = button("", "", () => { picks.push([id]); readAsk(); });
+      pick.append(photo(piece.image), el("span", "", piece.title));
+      item.append(pick);
+      return item;
+    }));
+    $("which-title").focus({ preventScroll: true });
+    $("which").scrollIntoView({ block: "nearest" });
+  }
+
+  function clearAnswers() {
+    showWhich(null);
+    showReview(null);
     showProblem("ask-problem");
+  }
+
+  function clearAsk() {
+    $("ask").value = "";
+    remember("sessionStorage", ASK_NAME, "");
+  }
+
+  // Opens the part of this page that a request is about.
+  function goTo(go) {
+    if (go.to === "add") {
+      openPiece("", {
+        title: go.title, price: go.price, dimensions: go.size, description: go.description,
+        category: "Wall art", status: "for sale", position: 1
+      }, "Add a photo and check the rest, then save it.");
+    } else if (go.to === "photo") {
+      openPiece(go.piece);
+    } else if (go.to === "sections") {
+      $("sections").open = true;
+      const cards = Array.from($("section-list").children);
+      const same = cards.find((one) => one.querySelector("input").value.trim().toLowerCase() === go.title.toLowerCase());
+      const card = same || cards.find((one) => !one.querySelector("input").value && !one.querySelector("textarea").value) || addSection({});
+      const words = card.querySelector("textarea");
+      card.querySelector("input").value = same ? card.querySelector("input").value : go.title;
+      if (go.text && !words.value.includes(go.text)) words.value = [words.value.trim(), go.text].filter(Boolean).join("\n");
+      $("sections-form").dataset.asked = "yes";
+      words.focus({ preventScroll: true });
+      $("sections").scrollIntoView();
+      return;
+    } else {
+      const part = $(go.to === "undo" ? "history" : go.to);
+      part.open = true;
+      part.querySelector("summary").focus({ preventScroll: true });
+      part.scrollIntoView();
+      return;
+    }
+    editing.asked = true;
+  }
+
+  // Says what to do about words this page can't use.
+  function unclear(words, skipped) {
+    if (/\b(photos?|pictures?|pics?|images?)\b/i.test(words)) {
+      return "To change photos, choose the piece in the list below. For something new, choose “Add a piece”.";
+    }
+    if (/\bjson\b/i.test(words)) {
+      return "That looks like a message from ChatGPT. Type the change in your own words instead, such as “Make the Shell Bouquet $45”.";
+    }
+    if (/\b(writ|rewrit|reword|wording|descri|nicer|better|shorter|longer|spell|grammar|suggest|idea)/i.test(words)) {
+      return "This page can’t write words for you. Choose the piece in the list below and type them in its description.";
+    }
+    return "This page couldn’t work out " + (skipped.length && skipped.join().length < 160 ? quoted(skipped) : "that")
+      + ". Say which piece and what to change, such as “Make the Shell Bouquet $45”.";
+  }
+
+  // Works out what's in the box. It asks which piece when that isn't clear, and saves nothing itself.
+  function readAsk() {
+    const words = manyLines($("ask").value);
+    clearAnswers();
     try {
-      const changes = readRequest(readAnswer(words), shop);
-      showReview(changes);
-      if (!waiting) throw new Problem("The website already says that, so there’s nothing to change.");
-      $("answer").value = "";
-      $("answer-box").hidden = true;
+      const found = window.readPlainWords(words, shop.pieces, picks);
+      if (found.choose) { showWhich(found.choose); return; }
+      const changes = found.changes.length ? readRequest({ changes: found.changes }, shop) : [];
+      after = found.go;
+      showReview(changes, found.skipped);
+      if (waiting) return;
+      if (found.go) { goTo(found.go); return; }
+      throw new Problem(changes.length && !found.skipped.length
+        ? "The website already says that, so there’s nothing to change." : unclear(words, found.skipped));
     } catch (error) {
-      showReview(null);
       showProblem("ask-problem", error);
     }
   }
 
-  $("paste").addEventListener("click", async () => {
-    let words = "";
-    try { words = await navigator.clipboard.readText(); } catch (error) { /* Paste by hand below. */ }
-    if (words.trim()) { takeAnswer(words); return; }
-    showProblem("ask-problem");
-    $("answer-box").hidden = false;
-    $("answer").focus();
-  });
-
-  let typing = 0;
-  $("answer").addEventListener("input", () => {
-    clearTimeout(typing);
-    typing = setTimeout(() => { if ($("answer").value.trim()) takeAnswer($("answer").value); }, 500);
-  });
-
-  $("review-cancel").addEventListener("click", () => { showReview(null); $("paste").focus(); });
-  $("review-save").addEventListener("click", async () => {
-    if (!waiting) return;
-    $("review-save").disabled = true;
-    $("review-save").textContent = "Saving…";
-    showProblem("ask-problem");
+  $("ask-next").addEventListener("click", async () => {
+    clearAnswers();
+    if (!$("ask").value.trim()) {
+      showProblem("ask-problem", new Problem("Type what you’d like to change first."));
+      $("ask").focus();
+      return;
+    }
+    $("ask-next").disabled = true;
+    $("ask-next").textContent = "Checking…";
     try {
-      await save(waiting);
-      showReview(null);
-      $("ask").value = "";
+      await refresh();
+      picks = [];
+      // ChatGPT's answer works in this box, too.
+      if (/[{[][\s\S]*["“](changes|piece|artist_text)["”]/.test($("ask").value)) takeAnswer($("ask").value);
+      else readAsk();
     } catch (error) {
       showProblem("ask-problem", error);
     }
-    $("review-save").disabled = false;
+    $("ask-next").disabled = false;
+    $("ask-next").textContent = "Next";
+    if (document.activeElement === document.body) $("ask-next").focus({ preventScroll: true });
+  });
+
+  $("ask").addEventListener("input", () => {
+    remember("sessionStorage", ASK_NAME, $("ask").value);
+    // What's shown below was about the old words.
+    clearAnswers();
+  });
+  $("ask").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || isPhone) return;
+    event.preventDefault();
+    if (!$("ask-next").disabled) $("ask-next").click();
+  });
+  $("which-none").addEventListener("click", () => { picks.push([]); readAsk(); });
+
+  function takeAnswer(words) {
+    clearAnswers();
+    try {
+      showReview(readRequest(readAnswer(words), shop));
+      if (!waiting) throw new Problem("The website already says that, so there’s nothing to change.");
+    } catch (error) {
+      showProblem("ask-problem", error);
+    }
+  }
+
+  $("review-cancel").addEventListener("click", () => { clearAnswers(); $("ask-next").focus(); });
+  $("review-save").addEventListener("click", async () => {
+    if (!waiting) return;
+    const next = after;
+    $("review-save").disabled = $("ask-next").disabled = $("ask").readOnly = true;
+    $("review-save").textContent = "Saving…";
+    showProblem("ask-problem");
+    try {
+      const result = await save(waiting);
+      if (result.same) say("The website already says that.");
+      clearAnswers();
+      clearAsk();
+    } catch (error) {
+      showProblem("ask-problem", error);
+      $("ask-problem").scrollIntoView({ block: "nearest" });
+    }
+    $("review-save").disabled = $("ask-next").disabled = $("ask").readOnly = false;
     $("review-save").textContent = "Save to website";
+    if (waiting) return;
+    if (next) goTo(next);
+    else $("ask-next").focus({ preventScroll: true });
   });
 
   /* ---------- Tools for the browser inside the ChatGPT app ---------- */
@@ -1461,6 +1608,7 @@
     if (shop) { latestSave = ""; say(""); }
     shop = now.catalog;
     render();
+    loadLatest();
   }
 
   async function start() {
@@ -1483,16 +1631,12 @@
       return;
     }
 
-    $("intro").textContent = "Whatever you save shows up on the website in about a minute.";
+    $("intro").textContent = "Nothing changes until you choose “Save to website”. Then it’s on the website in about a minute.";
     $("editor").hidden = false;
-    $("ask-app").hidden = $("app-note").hidden = isPhone;
-    $("web-steps").hidden = !isPhone;
-    if (isPhone) {
-      $("ask-web").className = "pill pill-lg";
-      $("ask-web").textContent = "Open ChatGPT";
-    } else {
-      $("answer-hint").textContent = "Click in the box and paste it.";
-    }
+    $("ask").value = recall("sessionStorage", ASK_NAME) || "";
+    // The private link doesn't need to stay in the address bar on a computer, where others may see it.
+    // Phones keep it, because they can forget what a page has saved.
+    if (!isPhone && recall("localStorage", KEY_NAME) === key) history.replaceState(history.state, "", location.pathname);
 
     try {
       const draft = JSON.parse(recall("sessionStorage", DRAFT_NAME) || "null");
@@ -1506,15 +1650,18 @@
     offerTools().catch((error) => console.warn("The ChatGPT tools aren’t available.", error));
   }
 
-  // Shows changes made somewhere else when this page comes back into view.
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden || !shop || saving || waiting || document.querySelector("dialog[open]")) return;
+  // Shows changes made somewhere else, such as in the ChatGPT app, when someone comes back to this page.
+  function comeBack() {
+    if (document.hidden || !shop || saving || waiting || !$("which").hidden || document.querySelector("dialog[open]")) return;
     if (Date.now() - loadedAt > 20000) refresh().catch(() => {});
-  });
+  }
+  document.addEventListener("visibilitychange", comeBack);
+  window.addEventListener("focus", comeBack);
 
   window.addEventListener("beforeunload", (event) => {
     const story = shop && $("about").open && ($("about-text").value !== (shop.artistText || []).join("\n\n") || portrait);
-    if (saving || changed() || story) { event.preventDefault(); event.returnValue = ""; }
+    const news = shop && $("sections").open && JSON.stringify(sectionsNow()) !== JSON.stringify(shop.sections || []);
+    if (saving || changed() || story || news) { event.preventDefault(); event.returnValue = ""; }
   });
 
   start();

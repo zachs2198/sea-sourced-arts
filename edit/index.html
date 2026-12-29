@@ -11,8 +11,8 @@
   <meta name="theme-color" content="#f9f8f4">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png">
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="edit.css">
+  <link rel="stylesheet" href="../styles.css?v=2">
+  <link rel="stylesheet" href="edit.css?v=2">
 </head>
 <body class="edit">
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -36,6 +36,7 @@
   <main id="main" tabindex="-1">
     <h1>Edit the website</h1>
     <p class="lead" id="intro">Getting the pieces…</p>
+    <p class="latest" id="latest" hidden></p>
     <p class="problem" id="problem" role="alert" hidden></p>
     <noscript><p class="problem">Please turn on JavaScript to use this page.</p></noscript>
 
@@ -72,32 +73,24 @@
 
     <div id="editor" hidden>
       <section class="ask" aria-labelledby="ask-title">
-        <h2 id="ask-title">Ask ChatGPT to do it</h2>
-        <label for="ask">What would you like to change?</label>
-        <span class="hint" id="ask-hint">Such as “Make the Shell Bouquet $45 and mark the Golden Fish as sold.”</span>
-        <textarea id="ask" rows="3" maxlength="4000" aria-describedby="ask-hint"></textarea>
-        <div class="buttons">
-          <a class="pill pill-lg" id="ask-app" href="codex://threads/new">Open the ChatGPT app</a>
-          <a class="link" id="ask-web" href="https://chatgpt.com/" target="_blank" rel="noopener">Use chatgpt.com instead</a>
-        </div>
-        <p class="hint" id="app-note">You need the ChatGPT app on this computer. It opens with this page beside your chat. Send the message, or paste it first if the box is empty, and ChatGPT makes the change.</p>
-        <div id="web-steps">
-          <ol>
-            <li>Send your message in ChatGPT. If it isn’t there yet, paste it. It’s already copied.</li>
-            <li>Copy ChatGPT’s answer with the copy button under it.</li>
-            <li>Come back here and paste it.</li>
-          </ol>
-          <button class="pill" id="paste" type="button">Paste ChatGPT’s answer</button>
-          <div id="answer-box" hidden>
-            <label for="answer">ChatGPT’s answer</label>
-            <span class="hint" id="answer-hint">Press and hold in the box, then choose Paste.</span>
-            <textarea id="answer" rows="4" aria-describedby="answer-hint"></textarea>
-          </div>
+        <h2 id="ask-title">What would you like to change?</h2>
+        <p class="hint" id="ask-hint">Type it in your own words, such as “Make the Shell Bouquet $45 and mark the Golden Fish as sold.”</p>
+        <div class="ask-row">
+          <textarea id="ask" rows="2" maxlength="12000" aria-labelledby="ask-title" aria-describedby="ask-hint"></textarea>
+          <button class="pill pill-lg" id="ask-next" type="button">Next</button>
         </div>
         <p class="problem" id="ask-problem" role="alert" hidden></p>
-        <div class="review" id="review" hidden>
+
+        <div class="which" id="which" role="group" aria-labelledby="which-title" hidden>
+          <h3 id="which-title" tabindex="-1"></h3>
+          <ul id="which-list"></ul>
+          <button class="link" id="which-none" type="button">None of these</button>
+        </div>
+
+        <div class="review" id="review" role="group" aria-labelledby="review-title" hidden>
           <h3 id="review-title" tabindex="-1">Check the changes</h3>
           <ul id="review-list"></ul>
+          <p id="review-note" hidden></p>
           <div class="buttons">
             <button class="pill pill-lg" id="review-save" type="button">Save to website</button>
             <button class="link" id="review-cancel" type="button">Cancel</button>
@@ -112,6 +105,17 @@
         </div>
         <ul class="rows" id="rows"></ul>
       </section>
+
+      <details class="fold" id="sections">
+        <summary>Prints and other news <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+        <form class="fold-body" id="sections-form" novalidate autocomplete="off">
+          <p class="hint">Add a heading and a few words, such as “Print options” with your sizes and prices. It shows on the website under your art.</p>
+          <div id="section-list"></div>
+          <button class="link" id="section-add" type="button">Add another heading</button>
+          <p class="problem" id="sections-problem" role="alert" hidden></p>
+          <button class="pill" type="submit">Save to website</button>
+        </form>
+      </details>
 
       <details class="fold" id="about">
         <summary>About you <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -198,7 +202,8 @@
       </fieldset>
       <div>
         <label for="f-description">Description</label>
-        <textarea id="f-description" rows="4" maxlength="1500"></textarea>
+        <span class="hint" id="description-hint">Want help with the words? Ask ChatGPT for a description, then paste it here.</span>
+        <textarea id="f-description" rows="4" maxlength="1500" aria-describedby="description-hint"></textarea>
       </div>
       <fieldset>
         <legend>What kind of piece is it?</legend>
@@ -242,6 +247,7 @@
 
   <p class="sr-only" id="status" role="status"></p>
 
-  <script src="edit.js"></script>
+  <script src="ask.js?v=2"></script>
+  <script src="edit.js?v=2"></script>
 </body>
 </html>

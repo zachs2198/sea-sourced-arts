@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f9f8f4">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -195,7 +195,11 @@
 
   <p class="sr-only" id="status" role="status"></p>
 
-  <script src="catalog.js"></script>
-  <script src="app.js"></script>
+  <!-- Browsers can keep an old catalog.js for ten minutes, so this asks for the newest one. app.js uses it. -->
+  <script>
+    window.NEWEST_CATALOG = location.protocol === "file:" ? "" : fetch("catalog.js", { cache: "no-cache" })
+      .then(function (reply) { return reply.ok ? reply.text() : ""; }, function () { return ""; });
+  </script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

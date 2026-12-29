@@ -339,6 +339,19 @@ h1 span { display: block; white-space: nowrap; }
 
 .empty { padding-block: 56px; color: var(--soft); font-size: 18px; }
 
+/* Print options and other news */
+
+.news {
+  display: grid;
+  grid-template-columns: 34fr 58fr;
+  column-gap: 8%;
+  padding-block: 72px;
+  border-top: 1px solid var(--line);
+}
+.news h2 { overflow-wrap: anywhere; }
+.news p { max-width: 34em; color: var(--soft); font-size: 19px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.news .text-link { margin-top: 14px; }
+
 /* The artist */
 
 .artist {
@@ -515,7 +528,8 @@ dialog::backdrop { background: rgb(22 22 34 / .55); }
   .actions { margin-top: 26px; }
 
   .collection { padding-bottom: 80px; }
-  .artist, .faq { grid-template-columns: minmax(0, 1fr); row-gap: 36px; padding-block: 72px; }
+  .artist, .faq, .news { grid-template-columns: minmax(0, 1fr); row-gap: 36px; padding-block: 72px; }
+  .news { row-gap: 18px; padding-block: 56px; }
 
   .detail-inner { grid-template-columns: minmax(0, 1fr); }
   .detail .close-btn { position: sticky; justify-self: end; margin: 12px 12px -56px 0; right: 12px; top: 12px; }
