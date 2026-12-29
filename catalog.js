@@ -122,24 +122,6 @@ window.SEA_SOURCED_ARTS = {
       "checkoutUrl": ""
     },
     {
-      "title": "Painted Lobster",
-      "id": "painted-lobster",
-      "image": "painted-lobster-1.jpg",
-      "photos": [
-        "painted-lobster-2.jpg",
-        "painted-lobster-3.jpg",
-        "painted-lobster-4.jpg"
-      ],
-      "alt": "Red lobster made of painted shells and smooth stones, with mussel shell claws, on a turquoise canvas.",
-      "category": "Wall art",
-      "description": "Painted shells and smooth stones make the body, mussel shells make the claws, and turquoise swirls fill the canvas.",
-      "dimensions": "8 x 10 inches",
-      "price": "$42",
-      "sold": false,
-      "sample": false,
-      "checkoutUrl": ""
-    },
-    {
       "title": "Sand Dollar Star",
       "id": "sand-dollar-star",
       "image": "sand-dollar-star-1.jpg",
