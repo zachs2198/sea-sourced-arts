@@ -249,7 +249,7 @@ window.SEA_SOURCED_ARTS = {
       "category": "Wall art",
       "description": "One raised flower made of painted blue shells, with a yellow center, sits among painted blue and yellow blooms.",
       "dimensions": "5 x 7 inches",
-      "price": "$29",
+      "price": "$24",
       "sold": false,
       "sample": false,
       "checkoutUrl": ""
