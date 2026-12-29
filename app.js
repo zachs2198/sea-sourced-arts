@@ -50,7 +50,7 @@
   var byId = new Map();
 
   (Array.isArray(catalog.pieces) ? catalog.pieces : []).forEach(function (entry) {
-    if (!entry || typeof entry !== "object") return;
+    if (!entry || typeof entry !== "object" || entry.hidden === true) return;
     var id = text(entry.id);
     var title = text(entry.title);
     if (!id || !title || byId.has(id)) {
@@ -512,6 +512,18 @@
     $("faq-write").hidden = false;
   }
 
+  if (payWith) $("faq-pay").textContent = payWith;
+
+  // The page has its own artist text and photo, used until the catalog has some.
+  var story = (Array.isArray(catalog.artistText) ? catalog.artistText : []).map(text).filter(Boolean);
+  if (story.length) {
+    document.querySelectorAll(".artist-copy p").forEach(function (old) { old.remove(); });
+    $("artist-title").after.apply($("artist-title"), story.map(function (words) { return el("p", "", words); }));
+  }
   $("artist-note").hidden = catalog.artistPhotoIsSample === false;
   $("artist-img").onerror = function () { $("artist-img").closest(".photo").classList.add("missing"); };
+  if (localImage(catalog.artistPhoto)) {
+    $("artist-img").src = localImage(catalog.artistPhoto);
+    $("artist-img").alt = text(catalog.artistPhotoAlt) || "The artist";
+  }
 })();
