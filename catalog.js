@@ -47,7 +47,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Objects",
       description: "Round spiral shells, sand dollars and bits of orange and gold cover this starfish from tip to tip.",
       dimensions: "",
-      price: "$165",
+      price: "$175",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -61,7 +61,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "Five scallop shell flowers on real twig stems, gathered in an oyster shell vase. The canvas is painted in teal swirls.",
       dimensions: "",
-      price: "$75",
+      price: "$39",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -76,7 +76,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "Two people made of shells and stone hold hands at the water’s edge, with rolling waves behind them and a swirling blue sky above.",
       dimensions: "",
-      price: "$95",
+      price: "$65",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -91,7 +91,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "A fish made of orange, gold and pearly shells, set on swirls of blue. Its shell tail reaches past the edge of the picture.",
       dimensions: "",
-      price: "$85",
+      price: "$49",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -119,7 +119,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "Painted shells and smooth stones make the body, mussel shells make the claws, and turquoise swirls fill the canvas.",
       dimensions: "",
-      price: "$95",
+      price: "$42",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -133,7 +133,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Objects",
       description: "A star covered in sand dollars, scallops and weathered spiral shells, in white, cream and soft purple.",
       dimensions: "",
-      price: "$145",
+      price: "$79",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -147,7 +147,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "Two figures made of stones and shells walk hand in hand through tall grass under a swirling blue and purple sky. Small pink gems and pearly beads add some sparkle.",
       dimensions: "",
-      price: "$95",
+      price: "$65",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -161,21 +161,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Objects",
       description: "A little blue bird made from a painted shell, with a green beach glass tail. It stands on a twine-wrapped cork with a white shell for a base.",
       dimensions: "",
-      price: "$35",
-      sold: false,
-      sample: false,
-      checkoutUrl: ""
-    },
-    {
-      title: "Midnight Fish",
-      id: "midnight-fish",
-      image: "midnight-fish-1.jpg",
-      photos: ["midnight-fish-2.jpg", "midnight-fish-3.jpg"],
-      alt: "Fish made of dark, shimmery shells touched with gold, with pale shell fins, on a sea-blue canvas.",
-      category: "Wall art",
-      description: "Dark, shimmery shells touched with gold make the body, with pale shell fins and a bright pink mouth. The canvas is painted sea blue.",
-      dimensions: "",
-      price: "$85",
+      price: "$28",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -189,7 +175,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "A painted shell fish hangs from a rod made of a curved twig and a wire line. Bands of sky, deep blue and turquoise fill the canvas.",
       dimensions: "",
-      price: "$65",
+      price: "$45",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -217,7 +203,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Objects",
       description: "Whitewashed wood wrapped in purple netting, with two white hooks, three little shell fish and a large purple spiral shell at one end.",
       dimensions: "",
-      price: "$85",
+      price: "$70",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -231,7 +217,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "One raised flower made of painted blue shells, with a yellow center, sits among painted blue and yellow blooms.",
       dimensions: "",
-      price: "$55",
+      price: "$29",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -245,7 +231,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "Shells painted in glossy blues and greens make a fish on a deep blue background, with a soft white border around the edge.",
       dimensions: "",
-      price: "$85",
+      price: "$42",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -259,7 +245,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Wall art",
       description: "All dressed up, with bright yellow hair, a striped shell skirt and a deep blue glass handbag. Set on a narrow sky-blue panel with a gold edge.",
       dimensions: "",
-      price: "$75",
+      price: "$40",
       sold: false,
       sample: false,
       checkoutUrl: ""
@@ -273,35 +259,7 @@ window.SEA_SOURCED_ARTS = {
       category: "Objects",
       description: "A little blue bird made from a painted shell, with a deep blue beach glass tail. It stands on a twine-wrapped cork with a shell for a base.",
       dimensions: "",
-      price: "$35",
-      sold: false,
-      sample: false,
-      checkoutUrl: ""
-    },
-    {
-      title: "Beach Glass Tree",
-      id: "beach-glass-tree",
-      image: "beach-glass-tree-1.jpg",
-      photos: ["beach-glass-tree-2.jpg"],
-      alt: "Tree made of beach glass, with green, white and clear pieces for leaves and brown pieces for the trunk, on a white canvas.",
-      category: "Wall art",
-      description: "Green, white and clear beach glass fans out like leaves above a trunk of warm brown glass, on a plain white canvas.",
-      dimensions: "",
-      price: "$55",
-      sold: false,
-      sample: false,
-      checkoutUrl: ""
-    },
-    {
-      title: "Out for a Walk",
-      id: "out-for-a-walk",
-      image: "out-for-a-walk-1.jpg",
-      photos: ["out-for-a-walk-2.jpg", "out-for-a-walk-3.jpg"],
-      alt: "Woman with a beach glass handbag holding a child’s hand, both made of stone, shell and twigs, on a swirling green canvas.",
-      category: "Wall art",
-      description: "A woman with a beach glass handbag holds a child’s hand. They’re made of stone, shell and twigs, with a few beads and sequins, on swirls of green.",
-      dimensions: "",
-      price: "$75",
+      price: "$22",
       sold: false,
       sample: false,
       checkoutUrl: ""
