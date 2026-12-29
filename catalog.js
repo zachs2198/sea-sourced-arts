@@ -297,7 +297,7 @@ window.SEA_SOURCED_ARTS = {
       "category": "Objects",
       "description": "A little blue bird made from a painted shell, with a deep blue beach glass tail. It stands on a twine-wrapped cork with a shell for a base.",
       "dimensions": "About 4.5 inches tall",
-      "price": "$22",
+      "price": "$17",
       "sold": false,
       "sample": false,
       "checkoutUrl": ""
