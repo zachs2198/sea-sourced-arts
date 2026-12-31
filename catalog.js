@@ -231,7 +231,7 @@ window.SEA_SOURCED_ARTS = {
       ],
       "alt": "Long piece of whitewashed wood in purple netting, with a large purple spiral shell, two white hooks and three painted shell fish.",
       "category": "Objects",
-      "description": "Whitewashed wood wrapped in purple netting, with two white hooks, three little shell fish and a large purple spiral shell at one end.",
+      "description": "Created entirely from treasures found along the shore, this one-of-a-kind piece brings together weathered driftwood, beach-found netting, and broken seashells transformed into charming fish. Each fish is individually shaped and hand-painted, giving new life to materials naturally gathered from the beach. A unique celebration of coastal beauty, creativity, and the art of giving discarded treasures a second life.",
       "dimensions": "About 24 inches long",
       "price": "$49",
       "sold": false,
